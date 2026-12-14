@@ -1,6 +1,6 @@
 # CarrierLookup
 
-Original carrier, line type, phone validation, activity and phone-to-name lookups.
+CarrierLookup provides original carrier allocation, number validation, activity checks and historical name associations. All four services support synchronous requests and file uploads.
 
 [**Website**](https://carrierlookup.online) · [**API documentation**](https://carrierlookup.online/api-docs) · [**Pricing**](https://carrierlookup.online/pricing) · [**Get an API key**](https://carrierlookup.online/register?utm_source=github&utm_medium=referral&utm_campaign=carrierlookup_profile)
 
@@ -8,24 +8,25 @@ Original carrier, line type, phone validation, activity and phone-to-name lookup
 
 Each repository has an OpenAPI contract, `product.json`, `llms.txt` and runnable clients in Python, Node.js, Go, Java, C#, PHP and Shell.
 
-| Repository | Product code | How it runs | Input |
-|---|---|---|---|
-| **[Original Carrier Lookup](https://github.com/carrierlookup/phone-carrier-lookup-api)** | `carrier` | Realtime (single or multi) | phone number (E.164) |
-| **[Global carrier lookup](https://github.com/carrierlookup/bulk-carrier-lookup-api)** | `carrier_batch` | Bulk file task | phone number (E.164) |
-| **[Instant Phone Validation](https://github.com/carrierlookup/phone-number-validation-api)** | `number_validation` | Realtime (single or multi) | phone number (E.164) |
-| **[Phone Number Validation](https://github.com/carrierlookup/phone-number-validation-api)** | `number_validation_batch` | Bulk file task | phone number (E.164) |
-| **[Instant Number Activity Check](https://github.com/carrierlookup/number-activity-checker-api)** | `number_activity` | Realtime (single or multi) | phone number (E.164) |
-| **[Number Activity](https://github.com/carrierlookup/number-activity-checker-api)** | `number_activity_batch` | Bulk file task | phone number (E.164) |
-| **[Bulk Phone to Name](https://github.com/carrierlookup/phone-to-name-api)** | `phone_to_name_batch` | Bulk file task | phone number (E.164) |
-| [carrierlookup-resources](https://github.com/carrierlookup/carrierlookup-resources) | — | — | Technical notes, guides and announcements |
+| Service | Single or list (1–100) | File (1–500,000) | Minimum billable entries per file |
+| --- | --- | --- | ---: |
+| Original carrier | [`carrier`](https://github.com/carrierlookup/phone-carrier-lookup-api) | [`carrier_batch`](https://github.com/carrierlookup/bulk-carrier-lookup-api) | 1,000 |
+| Number validation | [`number_validation`](https://github.com/carrierlookup/phone-number-validation-api) | [`number_validation_batch`](https://github.com/carrierlookup/phone-number-validation-api) | 500 |
+| Number activity | [`number_activity`](https://github.com/carrierlookup/number-activity-checker-api) | [`number_activity_batch`](https://github.com/carrierlookup/number-activity-checker-api) | 500 |
+| Phone to name | [`phone_to_name`](https://github.com/carrierlookup/phone-to-name-api) | [`phone_to_name_batch`](https://github.com/carrierlookup/phone-to-name-api) | 0 |
 
-## Which call to use
+## Choosing a request
 
-All endpoints share one API key (`X-API-Key`), one balance and the base URL `https://api.carrierlookup.online`.
+Use `https://api.carrierlookup.online` with the `X-API-Key` header and numbers you are authorized to process.
 
-- **Realtime:** `POST /api/v1/check` for one identifier, or `POST /api/v1/batch-check` for up to 100. The answer comes back in the same response — use it in sign-up forms, CRMs and support tools.
-- **Bulk:** `POST /api/v1/bulk-tasks` uploads a `.txt`/`.csv` file and returns a task id; poll `GET /api/v1/bulk-tasks/{id}` and download `result_url` when it succeeds.
+- Use `POST /api/v1/check` for one E.164 number or `POST /api/v1/batch-check` for an ordered list. A list item with `exists: false` has no determined result.
+- Submit one country per file to `POST /api/v1/bulk-tasks`. Send `country` before `file` and include the country code in each number. The default size limit is 20 MB.
+- Poll `GET /api/v1/bulk-tasks/{id}` at intervals of at least 30 seconds. Download `data.result_url` when `data.status` is `success`. Billing minimums apply only to tasks with billable results.
 
-Prices are on the [pricing page](https://carrierlookup.online/pricing); the repositories do not hard-code them.
+## Interpreting results
 
-*Last reviewed: 2026-11-30.*
+The original carrier can differ from the current network after porting. Region and city refer to the allocation. Validation and activity both use `activated`, so keep the product code alongside the value. A phone-to-name match is historical and cannot verify ownership. Only matches are billed for that service.
+
+[Guides and discussions](https://github.com/carrierlookup/carrierlookup-resources) · [Pricing](https://carrierlookup.online/pricing)
+
+*Last reviewed: 2026-12-14.*
